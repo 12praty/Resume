@@ -33,6 +33,14 @@ function readCookie(req: Request, name: string): string | null {
   return null;
 }
 
+function readToken(req: Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+    return authHeader.substring(7).trim();
+  }
+  return readCookie(req, SESSION_COOKIE);
+}
+
 function cookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
   return {
@@ -44,7 +52,7 @@ function cookieOptions() {
   };
 }
 
-export async function createSession(res: Response, userId: string, userAgent?: string) {
+export async function createSession(res: Response, userId: string, userAgent?: string): Promise<string> {
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
@@ -58,10 +66,11 @@ export async function createSession(res: Response, userId: string, userAgent?: s
   });
 
   res.cookie(SESSION_COOKIE, token, cookieOptions());
+  return token;
 }
 
 export async function clearSession(req: Request, res: Response) {
-  const token = readCookie(req, SESSION_COOKIE);
+  const token = readToken(req);
   if (token) {
     try {
       await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
@@ -79,7 +88,7 @@ export async function clearSession(req: Request, res: Response) {
 }
 
 export async function getSessionUser(req: Request) {
-  const token = readCookie(req, SESSION_COOKIE);
+  const token = readToken(req);
   if (!token) return null;
 
   const session = await prisma.session.findUnique({

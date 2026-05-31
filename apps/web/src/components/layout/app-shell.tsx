@@ -64,6 +64,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       document.cookie = "rcb_session=; Path=/; Max-Age=0";
     } finally {
       setUser(null);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("rcb_token");
+      }
       setSigningOut(false);
       setSignOutOpen(false);
       router.push("/");

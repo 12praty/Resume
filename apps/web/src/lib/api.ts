@@ -14,6 +14,14 @@ export interface ApiFetchOptions extends RequestInit {
 export async function apiFetch(path: string, init: ApiFetchOptions = {}) {
   const headers = new Headers(init.headers);
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
+
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("rcb_token");
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
   const timeout = init.timeout ?? API_TIMEOUT_MS;
 
   const controller = new AbortController();

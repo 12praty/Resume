@@ -59,6 +59,10 @@ export default function SignUpPage() {
       if (!res.ok) {
         throw new Error(await readApiError(res, "Sign up failed"));
       }
+      const json = await res.json().catch(() => ({}));
+      if (json.token) {
+        localStorage.setItem("rcb_token", json.token);
+      }
       toast.success("Account created", "Let's tailor your first resume.");
       router.push("/builder");
     } catch (err) {

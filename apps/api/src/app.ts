@@ -311,9 +311,9 @@ export function createApp() {
     const user = await prisma.user.findUnique({ where: { email: lowerEmail } });
     if (!user) return res.status(500).json({ error: "Account creation failed. Please try again." });
 
-    await createSession(res, user.id, req.header("user-agent") ?? undefined);
+    const token = await createSession(res, user.id, req.header("user-agent") ?? undefined);
 
-    res.status(201).json({ user: { id: user.id, email: user.email } });
+    res.status(201).json({ user: { id: user.id, email: user.email }, token });
   }));
 
   app.post("/v1/auth/signin", asyncHandler(async (req, res) => {
@@ -332,9 +332,9 @@ export function createApp() {
     const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
     if (!ok) return res.status(401).json({ error: "Invalid email or password." });
 
-    await createSession(res, user.id, req.header("user-agent") ?? undefined);
+    const token = await createSession(res, user.id, req.header("user-agent") ?? undefined);
 
-    res.json({ user: { id: user.id, email: user.email } });
+    res.json({ user: { id: user.id, email: user.email }, token });
   }));
 
   app.get("/v1/auth/me", asyncHandler(async (req, res) => {

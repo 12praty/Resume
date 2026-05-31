@@ -43,6 +43,10 @@ export default function SignInPage() {
         body: JSON.stringify({ email: trimmedEmail, password })
       });
       if (!res.ok) throw new Error(await readApiError(res, `Sign in failed (${res.status})`));
+      const json = await res.json().catch(() => ({}));
+      if (json.token) {
+        localStorage.setItem("rcb_token", json.token);
+      }
       toast.success("Welcome back");
       router.push("/builder");
     } catch (err) {
