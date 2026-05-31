@@ -1,0 +1,34 @@
+{
+  "name": "resume-cover-letter-builder",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@prisma/client", "@prisma/engines", "esbuild", "prisma", "sharp", "unrs-resolver"]
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "node scripts/start.js",
+    "dev": "node scripts/dev.js",
+    "dev:web": "pnpm run dev -w @app/web",
+    "dev:api": "pnpm run dev -w @app/api",
+    "build": "node scripts/build.js",
+    "test": "pnpm run test -ws",
+    "lint": "pnpm run lint -ws"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "globals": "^16.5.0",
+    "typescript-eslint": "^8.49.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}

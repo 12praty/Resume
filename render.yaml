@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: resume-cover-letter-builder-api
+    runtime: node
+    buildCommand: pnpm install && pnpm --filter @app/shared build && pnpm --filter @app/api prisma:generate && pnpm --filter @app/api build
+    startCommand: pnpm --filter @app/api prisma:deploy && pnpm --filter @app/api start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
